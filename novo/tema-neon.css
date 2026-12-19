@@ -404,3 +404,10 @@ label { color: var(--texto); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
 }
+
+/* ajustes vistos na partida de teste */
+.empty-message, .chat-panel .empty-message, .panel-box .empty-message { background: transparent !important; border: none !important; color: var(--texto-suave) !important; }
+@media (max-width: 600px) {
+  .logo h1 { font-size: 1.15rem; }
+  #userModeIndicator { font-size: 0.75rem; }
+}
