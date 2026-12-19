@@ -13,10 +13,9 @@
   <!-- Favicon (adicione os arquivos ao seu projeto) -->
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
 
-  <!-- Firebase (compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.17.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.17.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.17.2/firebase-storage-compat.js"></script>
+  <!-- Conexão da partida (sem Firebase): servidor MQTT público + ponte.js -->
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="ponte.js"></script>
 
   <!-- QRCode lib -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -24,13 +23,15 @@
   <!-- Google Fonts - Uso de fontes modernas -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Font Awesome para ícones -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <!-- Link para o arquivo CSS externo -->
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tema-neon.css">
+  <link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_2waZwNCA8HrRlTOjeKdwXTdmW7Q/b56cac54-eb39-4224-a2fd-2f8f4c025086.webp">
 </head>
 
 <body>
@@ -46,7 +47,8 @@
   <div id="drinkAnimation" class="hidden">
     <div class="drink-animation-content">
       <div class="drink-icon">🥃</div>
-      <div class="drink-text">BEBA!</div>
+      <div class="drink-text">BEBE!</div>
+      <div id="drinkPhrase" class="drink-frase"></div>
       <div class="drink-player-info">
         <div id="drinkPlayerPhoto" class="drink-player-photo"></div>
         <div id="drinkPlayerName" class="drink-player-name">Jogador</div>
@@ -100,63 +102,77 @@
         </div>
         <div class="rules-content">
           <div class="rules-intro">
-            <p>O Poder do Dedo é um jogo social onde cada carta tem um efeito específico. Tire uma carta e siga as instruções!</p>
+            <p>Cada um puxa uma carta na sua vez e faz o que ela manda. Quem tirar o 8 guarda o Poder do Dedo: quando levantar o dedo, todo mundo corre para apertar, e o último bebe.</p>
           </div>
           <h3>Efeitos das Cartas:</h3>
           <div class="rules-grid">
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:0% 0%"></div>
               <div class="rule-card-header">A (Ás)</div>
               <div class="rule-card-body">O jogador escolhe alguém para beber uma dose.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:25% 0%"></div>
               <div class="rule-card-header">2</div>
               <div class="rule-card-body">O jogador distribui duas doses para outras pessoas.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:50% 0%"></div>
               <div class="rule-card-header">3</div>
               <div class="rule-card-body">O jogador distribui três doses para três pessoas diferentes.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:75% 0%"></div>
               <div class="rule-card-header">4</div>
               <div class="rule-card-body">"Marca de..." O jogador deve colocar uma marca no teclado. Esse poder acaba nessa mesma rodada.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:100% 0%"></div>
               <div class="rule-card-header">5</div>
               <div class="rule-card-body">"Eu nunca..." O jogador fala uma afirmação sobre algo que nunca fez. Quem já fez, bebe uma dose.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:0% 50%"></div>
               <div class="rule-card-header">6</div>
               <div class="rule-card-body">O jogador deve inventar uma regra que ficará ativa até que saia a carta 7 (quebra regra) ou até alguém beber e o organizador dar baixa.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:25% 50%"></div>
               <div class="rule-card-header">7</div>
               <div class="rule-card-body">O jogador quebra TODAS as regras existentes.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:50% 50%"></div>
               <div class="rule-card-header">8</div>
               <div class="rule-card-body">O jogador recebe o "Poder do Dedo" (pode ser ativado a qualquer momento).</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:75% 50%"></div>
               <div class="rule-card-header">9</div>
               <div class="rule-card-body">Inverte o sentido do jogo (horário/anti-horário).</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:100% 50%"></div>
               <div class="rule-card-header">10</div>
               <div class="rule-card-body">A vez passa para o jogador depois do próximo (pula um jogador).</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:0% 100%"></div>
               <div class="rule-card-header">J (Valete)</div>
               <div class="rule-card-body">O jogador que puxou a carta bebe uma dose.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:25% 100%"></div>
               <div class="rule-card-header">Q (Dama)</div>
               <div class="rule-card-body">Todas as mulheres bebem uma dose.</div>
             </div>
             <div class="rule-card">
+              <div class="rule-card-art" style="background-position:50% 100%"></div>
               <div class="rule-card-header">K (Rei)</div>
               <div class="rule-card-body">Todos os homens bebem uma dose.</div>
             </div>
             <div class="rule-card special">
+              <div class="rule-card-art" style="background-position:75% 100%"></div>
               <div class="rule-card-header">Coringa</div>
               <div class="rule-card-body">O jogador ganha um coringa que pode ser usado para evitar beber.</div>
             </div>
@@ -170,8 +186,10 @@
       <!-- Modo Seletor -->
       <div id="modeSelect" class="section welcome-section">
         <div class="welcome-header">
+          <div class="welcome-hero"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_2waZwNCA8HrRlTOjeKdwXTdmW7Q/86ae9cf1-457b-47a9-96c6-fac5d9e7c0ed.webp" alt="Dedos e copinhos fazendo festa" onerror="this.parentNode.remove()"></div>
           <h2>Bem-vindo ao Poder do Dedo!</h2>
-          <p class="welcome-text">Um jogo divertido para jogar com amigos</p>
+          <p class="welcome-text">O jogo que separa os rápidos dos que vão beber.</p>
+          <span class="welcome-aviso">Só para maiores de 18. Beba com moderação.</span>
         </div>
         
         <div class="role-selection">
@@ -181,14 +199,14 @@
               <div class="btn-role-icon"><i class="fas fa-crown"></i></div>
               <div class="btn-role-content">
                 <span>Organizador</span>
-                <small>Crie e gerencie uma partida</small>
+                <small>Abre a partida na TV e manda no jogo</small>
               </div>
             </button>
             <button id="btnPlayer" class="btn btn-role btn-player">
               <div class="btn-role-icon"><i class="fas fa-user"></i></div>
               <div class="btn-role-content">
                 <span>Jogador</span>
-                <small>Entre em uma partida existente</small>
+                <small>Entra pelo celular e reza para não beber</small>
               </div>
             </button>
           </div>
@@ -244,7 +262,7 @@
             <h3><i class="fas fa-user-group"></i> Jogadores Conectados</h3>
             <div id="hostPlayersList" class="players-list"></div>
             <div class="waiting-message">
-              <p>Aguardando jogadores para iniciar...</p>
+              <p>Precisa de pelo menos 2 corajosos para começar.</p>
             </div>
           </div>
           <button id="btnStartGame" class="btn btn-primary btn-lg btn-start" disabled>
@@ -395,7 +413,7 @@
           </div>
           <div class="waiting-animation">
             <div class="spinner"></div>
-            <p>Aguardando o organizador iniciar a partida...</p>
+            <p>Aquece o dedo aí: o organizador já vai começar.</p>
           </div>
           <div class="lobby-players-section">
             <h3><i class="fas fa-user-group"></i> Jogadores Conectados</h3>
@@ -424,7 +442,7 @@
                     <i class="fas fa-exclamation-circle"></i>
                     <h3>Poder do Dedo Ativo!</h3>
                   </div>
-                  <p class="finger-instruction">Seja rápido para não perder!</p>
+                  <p class="finger-instruction">Aperta logo! O último bebe.</p>
                   <button id="btnFingerClick" class="btn btn-danger btn-lg pulse-animation">
                     <i class="fas fa-hand-point-up"></i> CLIQUE AGORA!
                   </button>
