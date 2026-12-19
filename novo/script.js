@@ -146,6 +146,52 @@ const cardInstructions = {
   'Joker': 'Você ganhou um coringa que pode ser usado para evitar beber!'
 };
 
+// Nome engraçado de cada carta (aparece na arte e na instrução)
+const cardTitles = {
+  'A': 'Dedo-Duro',
+  '2': 'Dose Dupla',
+  '3': 'Trinca da Sede',
+  '4': 'Marca de...',
+  '5': 'Eu Nunca...',
+  '6': 'O Legislador',
+  '7': 'Anarquia Total',
+  '8': 'O Poder do Dedo',
+  '9': 'Meia-Volta',
+  '10': 'Pula-Pula',
+  'J': 'Vira Vira!',
+  'Q': 'Rodada das Rainhas',
+  'K': 'Rodada dos Reis',
+  'Joker': 'Coringa Salvador'
+};
+
+// Posição de cada arte na folha de cartas (cartas feitas com IA, 5 colunas x 3 linhas)
+const cardArtPos = {
+  'A': '0% 0%',
+  '2': '25% 0%',
+  '3': '50% 0%',
+  '4': '75% 0%',
+  '5': '100% 0%',
+  '6': '0% 50%',
+  '7': '25% 50%',
+  '8': '50% 50%',
+  '9': '75% 50%',
+  '10': '100% 50%',
+  'J': '0% 100%',
+  'Q': '25% 100%',
+  'K': '50% 100%',
+  'Joker': '75% 100%'
+};
+
+// Frases para a tela de beber
+const drinkPhrases = [
+  'Sem choro, sem desculpa.',
+  'O copo não vai se beber sozinho.',
+  'Hidrata a garganta, campeão.',
+  'Saúde! E boa sorte na próxima.',
+  'Foi o dedo mais lento da festa.',
+  'Bora, que a galera tá olhando.'
+];
+
 // Ícones para cada carta
 const cardIcons = {
   'A': 'fa-hand-point-right',
@@ -262,11 +308,11 @@ function showCardInstruction(role, rank) {
   if (role === 'host') {
     cardInstructionPanel.classList.remove('hidden');
     cardInstructionIcon.innerHTML = `<i class="fas ${icon}"></i>`;
-    cardInstructionText.textContent = instruction;
+    cardInstructionText.innerHTML = `<b>${cardTitles[rank] || ''}</b>${instruction}`;
   } else {
     playerCardInstruction.classList.remove('hidden');
     playerCardInstructionIcon.innerHTML = `<i class="fas ${icon}"></i>`;
-    playerCardInstructionText.textContent = instruction;
+    playerCardInstructionText.innerHTML = `<b>${cardTitles[rank] || ''}</b>${instruction}`;
   }
 }
 
@@ -394,6 +440,8 @@ function closeCamera() {
 /********** ANIMAÇÃO DE BEBIDA **********/
 function showDrinkAnimation(playerData) {
   drinkPlayerName.textContent = playerData.name || 'Jogador';
+  const frase = document.getElementById('drinkPhrase');
+  if (frase) frase.textContent = drinkPhrases[Math.floor(Math.random() * drinkPhrases.length)];
   
   // Define a foto se disponível
   if (playerData.photo) {
@@ -842,10 +890,11 @@ function renderHostGame(data){
   // Atualiza carta atual
   if (currentCardHost) {
     if (data.currentCard) {
-      currentCardHost.innerHTML = renderCard(data.currentCard.rank, data.currentCard.suit);
+      setCardOnce(currentCardHost, data.currentCard, data.deck);
       showCardInstruction('host', data.currentCard.rank);
     } else {
-      currentCardHost.innerHTML = '<div class="empty-message">Nenhuma carta ainda</div>';
+      currentCardHost.dataset.card = '';
+      currentCardHost.innerHTML = '<div class="empty-message">Nenhuma carta ainda. Quem vai ser o primeiro?</div>';
       cardInstructionPanel.classList.add('hidden');
     }
   }
@@ -1406,10 +1455,11 @@ function updatePlayerView(gameData){
     // Carta Atual
     if (currentCardPlayer) {
       if(gameData.currentCard){
-        currentCardPlayer.innerHTML = renderCard(gameData.currentCard.rank, gameData.currentCard.suit);
+        setCardOnce(currentCardPlayer, gameData.currentCard, gameData.deck);
         showCardInstruction('player', gameData.currentCard.rank);
       } else {
-        currentCardPlayer.innerHTML = '<div class="empty-message">Nenhuma carta ainda</div>';
+        currentCardPlayer.dataset.card = '';
+        currentCardPlayer.innerHTML = '<div class="empty-message">Nenhuma carta ainda. Quem vai ser o primeiro?</div>';
         playerCardInstruction.classList.add('hidden');
       }
     }
@@ -1680,28 +1730,26 @@ function shuffleDeck(deck) {
   }
 }
 
+// Mostra a carta só quando ela muda, para a animação não repetir a cada aviso
+function setCardOnce(el, card, deck) {
+  const key = `${card.rank}${card.suit}|${(deck || []).length}`;
+  if (el.dataset.card === key) return;
+  el.dataset.card = key;
+  el.innerHTML = renderCard(card.rank, card.suit);
+}
+
 function renderCard(rank, suit){
-  if(rank === 'Joker'){
-    return `
-      <div class="card-front highlight-card" style="background: linear-gradient(45deg, #ffd700, #ffec8b);">
-        <div style="position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); font-size:1.2rem; color:#000; font-weight:bold; text-align:center;">
-          <i class="fas fa-star" style="color:#B8860B; font-size:1.5rem; margin-bottom:5px;"></i><br>
-          CORINGA
-        </div>
-      </div>
-    `;
-  }
-  
+  const isJoker = rank === 'Joker';
   const isRed = (suit === '♥' || suit === '♦');
-  
+  const label = isJoker ? 'CORINGA' : `${rank}${suit}`;
+  const cls = isJoker ? 'coringa' : (isRed ? 'red' : 'black');
+  const art = cardArtPos[rank] || '';
   return `
-    <div class="card-front highlight-card">
-      <div class="card-rank-suit ${isRed ? 'red' : 'black'}">
-        ${rank}${suit}
-      </div>
-      <div style="position:absolute; bottom:8px; right:8px; font-size:1.4rem; font-weight:bold;" class="${isRed ? 'red' : 'black'}">
-        ${rank}${suit}
-      </div>
+    <div class="carta-arte ${cls} highlight-card" role="img" aria-label="${label}: ${cardTitles[rank] || ''}">
+      ${art ? `<div class="carta-img" style="background-position:${art}"></div>` : ''}
+      <span class="carta-canto tl">${label}</span>
+      <span class="carta-canto br">${label}</span>
+      <div class="carta-titulo">${cardTitles[rank] || ''}</div>
     </div>
   `;
 }
