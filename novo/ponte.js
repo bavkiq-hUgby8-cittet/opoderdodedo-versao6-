@@ -23,7 +23,7 @@
   var LOCAL_ONLY = { photo: true };        // campos que nunca saem do aparelho
   var TIMESTAMP = { '.sv': 'timestamp' };
   var RETRY_MS = 2500;                     // reenvia jogada sem confirmação
-  var WAIT_MS = 6000;                      // espera pela partida depois de conectar
+  var WAIT_MS = 12000;                     // espera pela partida depois de conectar (servidores lentos)
 
   function rid(n) {
     var s = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789';
